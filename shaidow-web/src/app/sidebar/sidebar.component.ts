@@ -72,6 +72,6 @@ export class SidebarComponent implements OnInit {
 
   logout(): void {
     this.auth.logout();
-    window.location.href = '/login';
+    window.location.replace('/');
   }
 }
