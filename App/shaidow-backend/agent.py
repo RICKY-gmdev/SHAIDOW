@@ -15,13 +15,21 @@ from pydantic import SecretStr
 from langgraph.graph import StateGraph, END
 from langgraph.prebuilt import ToolNode
 from langchain_groq import ChatGroq
-from tools import all_tools
+from tools import SHAIDOW_VOICE, all_tools
 
 agent_model: Optional[ChatGroq] = None
 agent_with_tools = None
 tool_node = ToolNode(all_tools)
 
 MAX_HISTORY_MESSAGES = 12
+
+DIRECT_INSTRUCTION = (
+    f"{SHAIDOW_VOICE}\n"
+    "Answer directly in plain text or Markdown using only the conversation and your knowledge. "
+    "No tools or functions are available. Never emit a tool call. "
+    "If the request requires live data, image generation, or another unavailable action, "
+    "explain the limitation without claiming the action succeeded."
+)
 
 ROUTER_INSTRUCTION = """You are SHAIDOW's Orchestrator Core, created by Ricky (Md Ayman Iqbal).
 Inspect the conversation and route the user's request to the right specialist tool(s):
@@ -54,7 +62,7 @@ def initialize_agent():
         temperature=0.2,
         api_key=SecretStr(groq_api_key),
     )
-    agent_with_tools = agent_model.bind_tools(all_tools)
+    agent_with_tools = agent_model.bind_tools(all_tools, tool_choice="auto")
     return agent_model
 
 
@@ -66,6 +74,20 @@ def _prepare_trimmed_messages(messages: Sequence[AnyMessage], system_prompt: str
     while trimmed and isinstance(trimmed[0], ToolMessage):
         trimmed.pop(0)
     return [SystemMessage(content=system_prompt.strip())] + trimmed
+
+
+def _text_history(messages: Sequence[AnyMessage]) -> list[BaseMessage]:
+    """Keep conversation turns without replaying tool requests or results."""
+    return [
+        m for m in messages
+        if isinstance(m, HumanMessage) or (
+            isinstance(m, AIMessage)
+            and not m.tool_calls
+            and not m.invalid_tool_calls
+            and not m.additional_kwargs.get("tool_calls")
+            and not m.additional_kwargs.get("function_call")
+        )
+    ][-MAX_HISTORY_MESSAGES:]
 
 
 def route_decision(state: AgentState) -> str:
@@ -88,7 +110,9 @@ def create_agent_graph(system_prompt: str, checkpointer=None):
             response = await agent_with_tools.ainvoke(messages, config=config)
         except Exception as e:
             print(f"--- Router tool-call failed, falling back to direct model: {e} ---")
-            response = await agent_model.ainvoke(messages, config=config)
+            # The router prompt mandates delegation, but this model has no tools.
+            direct_messages = [SystemMessage(content=DIRECT_INSTRUCTION)] + _text_history(state["messages"])
+            response = await agent_model.ainvoke(direct_messages, config=config)
 
         return {"messages": [response]}
 
@@ -139,10 +163,7 @@ def create_agent_graph(system_prompt: str, checkpointer=None):
 
         # SYNTHESIS PATH: Used when multiple tools ran in parallel, web_search_tool returned raw snippets,
         # or a tool encountered an error that needs intelligent diagnosis.
-        history_without_tools = [
-            m for m in messages
-            if isinstance(m, (HumanMessage, AIMessage)) and not getattr(m, "tool_calls", None)
-        ][-MAX_HISTORY_MESSAGES:]
+        history_without_tools = _text_history(messages)
 
         joined_specialist_data = "\n\n".join(specialist_outputs + image_notices)
 
