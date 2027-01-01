@@ -1,30 +1,30 @@
-/* ============================================
-   SHAIDOW design tokens
-   Carried over from the MAUI app's cosmic/glass identity,
-   rebuilt with real CSS (backdrop-filter, proper gradients)
-   instead of stacked BoxView/Border workarounds.
-   ============================================ */
 :root {
-  --bg-void: #0a0a0a;
-  --bg-deep: #1a0f2e;
-  --bg-mid: #2d1b69;
-  --bg-glow: #4a00e0;
+  color-scheme: dark;
+  --bg-void: #080b12;
+  --bg-deep: #0e1220;
+  --bg-mid: #151c30;
+  --bg-glow: #263458;
 
-  --accent-pink: #ff6b9d;
-  --accent-cyan: #00d9ff;
-  --accent-magenta: #ff0080;
+  --accent-pink: #d99ab8;
+  --accent-cyan: #8bd3df;
+  --accent-magenta: #ad9be8;
+  --accent-primary: #a9c9ff;
 
-  --glass-fill: rgba(255, 255, 255, 0.08);
-  --glass-fill-strong: rgba(255, 255, 255, 0.14);
-  --glass-border: rgba(255, 255, 255, 0.18);
+  --glass-fill: rgba(21, 28, 45, 0.72);
+  --glass-fill-strong: rgba(34, 43, 66, 0.86);
+  --glass-border: rgba(179, 196, 231, 0.14);
+  --surface-raised: rgba(26, 34, 53, 0.88);
+  --surface-inset: rgba(7, 10, 18, 0.58);
 
-  --text-primary: #ffffff;
-  --text-secondary: rgba(255, 255, 255, 0.72);
-  --text-tertiary: rgba(255, 255, 255, 0.45);
+  --text-primary: #edf1fa;
+  --text-secondary: #b0bbd1;
+  --text-tertiary: #7e8aa3;
+  --focus-ring: #a9c9ff;
 
-  --radius-lg: 24px;
-  --radius-md: 16px;
-  --radius-sm: 12px;
+  --radius-lg: 20px;
+  --radius-md: 14px;
+  --radius-sm: 10px;
+  --radius-pill: 999px;
 
   --font-display: 'Space Grotesk', 'Segoe UI', sans-serif;
   --font-body: 'Inter', 'Segoe UI', sans-serif;
@@ -41,8 +41,23 @@ html, body {
   font-family: var(--font-body);
   color: var(--text-primary);
   background:
-    radial-gradient(ellipse at 50% 25%, var(--bg-mid) 0%, var(--bg-deep) 45%, var(--bg-void) 100%);
+    radial-gradient(ellipse at 50% 0%, rgba(39, 56, 91, 0.42) 0%, transparent 48%),
+    linear-gradient(145deg, var(--bg-deep), var(--bg-void) 72%);
   overflow-x: hidden;
+}
+
+button, input {
+  font: inherit;
+}
+
+button {
+  color: inherit;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -53,23 +68,20 @@ html, body {
   }
 }
 
-/* Reusable glass surface - the backbone of every card/bubble/panel */
 .glass {
   background: var(--glass-fill);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-lg);
 }
 
-.glow-border {
-  border-image: linear-gradient(135deg, var(--accent-pink), var(--accent-cyan), var(--accent-magenta)) 1;
-}
-
 ::-webkit-scrollbar {
-  width: 8px;
+  width: 7px;
+  height: 7px;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.15);
+  background: rgba(176, 190, 216, 0.24);
   border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(176, 190, 216, 0.4);
 }

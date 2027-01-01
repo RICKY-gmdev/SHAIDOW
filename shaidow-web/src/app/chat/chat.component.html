@@ -3,8 +3,22 @@
 
   <div class="chat-page">
     <header class="top-bar">
-      <button class="icon-btn" (click)="openGallery()" title="Gallery">🖼️</button>
+      <div class="top-brand">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <div>
+          <span class="brand-name">SHAIDOW</span>
+          <span class="brand-caption">AI workspace</span>
+        </div>
+      </div>
       <div class="spacer"></div>
+      <button class="icon-btn gallery-btn" (click)="openGallery()" title="Open gallery" aria-label="Open gallery">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3.5" y="4" width="17" height="16" rx="2.5"></rect>
+          <circle cx="9" cy="10" r="1.5"></circle>
+          <path d="m5 17 5-5 3 3 2-2 4 4"></path>
+        </svg>
+        <span>Gallery</span>
+      </button>
     </header>
 
     <div class="hero" *ngIf="showWelcome()">
@@ -17,7 +31,7 @@
 
     <app-tool-animation #toolAnimInline *ngIf="!showWelcome()" class="inline-tool-anim"></app-tool-animation>
 
-    <div class="chat-list" #chatList>
+    <div class="chat-list" #chatList role="log" aria-label="Conversation">
       <div
         *ngFor="let msg of messages()"
         class="bubble-row"
@@ -35,7 +49,7 @@
             <span class="name">SHAIDOW</span>
           </div>
           <div class="bubble-text" [class.pulse-text]="msg.isStreaming" [innerHTML]="renderMarkdown(msg.text)"></div>
-        <div class="status-line" *ngIf="msg.status">{{ msg.status }}</div>
+          <div class="status-line" *ngIf="msg.status" role="status">{{ msg.status }}</div>
         </div>
       </div>
     </div>
@@ -45,12 +59,18 @@
         <input
           type="text"
           placeholder="Ask SHAIDOW anything..."
+          aria-label="Message SHAIDOW"
           [(ngModel)]="userInput"
           (keyup.enter)="onSend()"
         />
-        <button class="send-btn" (click)="isResponding() ? stopResponse() : onSend()">
-          <span *ngIf="!isResponding()">🚀</span>
-          <span *ngIf="isResponding()" class="stop-icon">⏹</span>
+        <button class="send-btn" (click)="isResponding() ? stopResponse() : onSend()" [attr.aria-label]="isResponding() ? 'Stop response' : 'Send message'">
+          <svg *ngIf="!isResponding()" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m4 4 17 8-17 8 3-8-3-8Z"></path>
+            <path d="M7 12h14"></path>
+          </svg>
+          <svg *ngIf="isResponding()" class="stop-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="6" y="6" width="12" height="12" rx="2"></rect>
+          </svg>
         </button>
       </div>
     </div>
