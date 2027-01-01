@@ -55,17 +55,17 @@
 
 .new-chat-btn {
   padding: 12px;
-  border: none;
+  border: 1px solid var(--action-border);
   border-radius: var(--radius-sm);
-  background: linear-gradient(135deg, var(--accent-pink), #8a2be2);
-  color: white;
+  background: var(--action-fill);
+  transition: background 0.15s ease;
   font-weight: 700;
   font-size: 14px;
   cursor: pointer;
   margin-bottom: 16px;
 
   &:hover {
-    opacity: 0.9;
+    background: var(--action-hover);
   }
 }
 
